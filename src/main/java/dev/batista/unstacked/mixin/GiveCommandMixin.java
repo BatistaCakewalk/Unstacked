@@ -8,6 +8,7 @@ import net.minecraft.server.commands.GiveCommand;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -40,14 +41,14 @@ public abstract class GiveCommandMixin {
 				ItemStack toAdd = prototype.copyWithCount(size);
 				boolean added = player.getInventory().add(toAdd);
 				if (added && toAdd.isEmpty()) {
-					ItemEntity fake = player.drop(prototype.copy(), false);
+					ItemEntity fake = player.drop(prototype.copy(), false, Prediction.SERVER_ONLY);
 					if (fake != null) fake.makeFakeItem();
 					player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ITEM_PICKUP,
 						SoundSource.PLAYERS, 0.2F,
 						((player.getRandom().nextFloat() - player.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F);
 					player.containerMenu.broadcastChanges();
 				} else {
-					ItemEntity drop = player.drop(toAdd, false);
+					ItemEntity drop = player.drop(toAdd, false, Prediction.SERVER_ONLY);
 					if (drop != null) {
 						drop.setNoPickUpDelay();
 						drop.setTarget(player.getUUID());

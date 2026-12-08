@@ -26,3 +26,25 @@ Inspected Loom's mapped 26.2 sources in `.gradle/loom-cache/minecraftMaven/net/m
 The 1–99 persistent bounds are two separate sites: the `MAX_STACK_SIZE` data component and `ItemStack.MAP_CODEC` count field. The ordinary item-stack stream codec serializes counts as VarInts without a 99 check, while strict validation reuses the bounded persistent codec. `ItemStack.limitSize` also explicitly clamps a stack to a passed-in maximum. The vanilla entity merge uses a 0.5-block horizontal search radius and literal 64 merge cap. The container/menu/hopper paths are distributed across the methods above; changing only `ItemStack.getMaxStackSize` will not bypass the explicit codec and literal merge caps.
 
 Source jar offsets can change when the Minecraft version changes; the class and method names above refer only to 26.2.
+
+
+# Minecraft 26.3 stack-count internals
+
+Inspected Loom's generated 26.3 mapped sources on 2026-12-08. Source archives:
+- Common: `.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-common-7a85c54fc6/26.3/minecraft-common-7a85c54fc6-26.3-sources.jar`
+- Client-only: `.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-clientOnly-7a85c54fc6/26.3/minecraft-clientOnly-7a85c54fc6-26.3-sources.jar`
+
+The stack-count implementation points inspected for 26.2 remain present with the same relevant behavior in 26.3:
+- `DataComponents.MAX_STACK_SIZE` still uses persistent `ExtraCodecs.intRange(1, 99)` and network `ByteBufCodecs.VAR_INT`. The compiled 26.3 bytecode confirms the component builder is `DataComponents.lambda$static$1`, so the existing `MaxStackComponentCodecMixin` target remains correct.
+- `ItemStack.MAP_CODEC` still encodes `count` using `ExtraCodecs.optionalAlwaysPresentFieldOf(ExtraCodecs.intRange(1, 99), "count", 1)`. Compiled bytecode confirms the builder method remains `ItemStack.lambda$static$1`, so `ItemStackCodecMixin` remains correctly targeted.
+- `ItemStack.createOptionalStreamCodec` still reads/writes counts with VarInts; `validateStrict` still checks against `getMaxStackSize()`.
+- `Item.DEFAULT_MAX_STACK_SIZE` and `ABSOLUTE_MAX_STACK_SIZE` remain 64 and 99. `ItemInstance.getMaxStackSize`, `Container.getMaxStackSize`, `Slot.getMaxStackSize`, `AbstractContainerMenu.moveItemStackTo`, and hopper transfer methods remain present.
+- `ItemEntity.mergeWithNeighbours`, `isMergable`, `areMergable`, and `merge(..., maxCount)` remain present. Vanilla's search box still inflates by `(0.5, 0, 0.5)`, and the entity merge helper still supplies literal `64`.
+- Client slot count rendering remains `GuiGraphicsExtractor.itemCount(Font, ItemStack, int, int, String)`, called by `itemDecorations`. The existing client mixin target remains correct.
+- `GiveCommand.giveItem(CommandSourceStack, ItemInput, Collection<ServerPlayer>, int)`, `Containers.dropItemStack`, and `ItemStack.getTooltipLines` remain present with the expected signatures.
+
+## 26.3 API change applied
+
+Minecraft 26.3 adds a required `Prediction` parameter to `LivingEntity.drop(ItemStack, boolean, Prediction)` and the `ServerPlayer` override. The two server-command drop calls in `GiveCommandMixin` now pass `Prediction.SERVER_ONLY`. This matches vanilla server-originated drop paths (for example advancement rewards and inventory/menu handling); client-predicted player actions use `Prediction.PREDICTED`.
+
+The 26.3 full Gradle build, including Java compilation, client compilation, and the JUnit test task, passed after this change. No 26.3 in-game/manual gameplay test has been performed yet.
