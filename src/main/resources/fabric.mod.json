@@ -5,7 +5,11 @@
   "name": "Unstacked",
   "description": "Configure larger item stacks with chat commands and merge dropped items into larger piles.",
   "authors": ["Batista"],
-  "contact": {},
+  "contact": {
+    "homepage": "https://github.com/BatistaCakewalk/Unstacked",
+    "issues": "https://github.com/BatistaCakewalk/Unstacked/issues",
+    "sources": "https://github.com/BatistaCakewalk/Unstacked"
+  },
   "license": "GPL-3.0",
   "icon": "Assets/unstacked/UnstackedIcon.png",
   "environment": "*",
@@ -18,9 +22,6 @@
     ],
     "main": [
       "dev.batista.unstacked.Unstacked"
-    ],
-    "modmenu": [
-      "dev.batista.unstacked.client.UnstackedModMenu"
     ]
   },
   "mixins": [
