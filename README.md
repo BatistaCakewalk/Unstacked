@@ -36,14 +36,14 @@ Unstacked does not provide a settings screen in Mod Menu. Use the chat commands 
 
 ## Requirements
 
-- Minecraft **26.3**
+- Minecraft **26.4**
 - Fabric Loader
 - Fabric API
 - Mod Menu is optional and only adds Unstacked to the mod list.
 
 ## Installation
 
-1. Install Fabric Loader for Minecraft 26.3.
+1. Install Fabric Loader for Minecraft 26.4.
 2. Install Fabric API.
 3. Download the Unstacked `.jar` file.
 4. Place it inside your Minecraft `mods` folder. For multiplayer, install it on the server and on each connecting client.

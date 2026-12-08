@@ -48,3 +48,30 @@ The stack-count implementation points inspected for 26.2 remain present with the
 Minecraft 26.3 adds a required `Prediction` parameter to `LivingEntity.drop(ItemStack, boolean, Prediction)` and the `ServerPlayer` override. The two server-command drop calls in `GiveCommandMixin` now pass `Prediction.SERVER_ONLY`. This matches vanilla server-originated drop paths (for example advancement rewards and inventory/menu handling); client-predicted player actions use `Prediction.PREDICTED`.
 
 The 26.3 full Gradle build, including Java compilation, client compilation, and the JUnit test task, passed after this change. No 26.3 in-game/manual gameplay test has been performed yet.
+
+
+# Minecraft 26.4 stack-count and command internals
+
+Inspected Loom's generated 26.4 mapped sources on 2026-12-08. Source archives:
+- Common: `.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-common-11758013b2/26.4/minecraft-common-11758013b2-26.4-sources.jar`
+- Client-only: `.gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-clientOnly-11758013b2/26.4/minecraft-clientOnly-11758013b2-26.4-sources.jar`
+
+## Stack-size internals
+
+The relevant 26.3 structures remain present in 26.4:
+- `DataComponents.MAX_STACK_SIZE` remains persistent `ExtraCodecs.intRange(1, 99)` and network-synchronized with `ByteBufCodecs.VAR_INT`. Compiled bytecode confirms `DataComponents.lambda$static$1` still builds this component, so `MaxStackComponentCodecMixin` remains correctly targeted.
+- `ItemStack.MAP_CODEC` still bounds the `count` field with `ExtraCodecs.intRange(1, 99)`. Compiled bytecode confirms the map-codec builder remains `ItemStack.lambda$static$1`, so `ItemStackCodecMixin` remains correctly targeted. `validateStrict` still rejects counts above `getMaxStackSize()`; the source's conditional structure changed but its check did not.
+- `Item.DEFAULT_MAX_STACK_SIZE` / `ABSOLUTE_MAX_STACK_SIZE` remain 64 / 99. `ItemInstance.getMaxStackSize`, `Container.getMaxStackSize`, `Slot.getMaxStackSize`, `AbstractContainerMenu.moveItemStackTo`, and hopper transfer paths remain present.
+- `ItemEntity.mergeWithNeighbours`, `isMergable`, `areMergable`, and `merge(..., maxCount)` remain present. The vanilla search box still inflates by `(0.5, 0, 0.5)`; the entity merge helper still passes literal `64`.
+- Client count rendering remains `GuiGraphicsExtractor.itemCount(Font, ItemStack, int, int, String)`, called by `itemDecorations`. The existing client mixin descriptor remains valid; only the source parameter name changed to `overrideItemCount`.
+- `ItemStack.getTooltipLines`, `Containers.dropItemStack`, and `GiveCommand.giveItem(CommandSourceStack, ItemInput, Collection<ServerPlayer>, int)` remain present. Vanilla's 26.4 give implementation now creates dropped entities through `createItemStackToDrop`; Unstacked still intercepts `giveItem` at HEAD and supplies its own implementation.
+
+## 26.4 command API changes applied
+
+Minecraft 26.4 command arguments must be serializable Minecraft argument types rather than raw Brigadier argument types. Unstacked now uses `net.minecraft.commands.arguments.StringArgument.word()` and `StringArgument.getString()` instead of `StringArgumentType`.
+
+Command requirements now use serializable `PermissionProviderCheck` instances. Unstacked uses `Commands.hasPermission(new PermissionCheck.Require(COMMAND_PERMISSION))` with the mod-specific `unstacked:commands` permission atom.
+
+The prior behavior allowing Unstacked commands in singleplayer even when cheats are disabled is preserved by `CommandSourceStackMixin`. Its `permissions()` hook grants only the Unstacked-specific permission when the source has no server (command-tree construction), is on an integrated server, or already has gamemaster permission. It does not elevate other vanilla command permissions. The 26.4 `IntegratedServer.getProfilePermissions` source confirms the singleplayer owner only receives vanilla owner permission when commands are enabled, which is why a mod-specific permission is needed to preserve the previous Unstacked behavior.
+
+The 26.3 `Prediction.SERVER_ONLY` drop adaptation remains valid in 26.4. The full 26.4 Gradle build, including common/client compilation and JUnit tests, passed after the command API changes. No 26.4 in-game/manual gameplay test has been performed yet.

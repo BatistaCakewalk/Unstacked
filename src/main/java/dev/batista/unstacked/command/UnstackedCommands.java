@@ -1,51 +1,46 @@
 package dev.batista.unstacked.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.batista.unstacked.Unstacked;
 import dev.batista.unstacked.config.UnstackedConfig;
 import dev.batista.unstacked.util.NumberParser;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 
 public final class UnstackedCommands {
+	public static final Permission COMMAND_PERMISSION = Permission.Atom.create(Identifier.fromNamespaceAndPath("unstacked", "commands"));
+
 	private UnstackedCommands() {
 	}
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("unstacked")
-			.requires(UnstackedCommands::canUse)
+			.requires(Commands.hasPermission(new PermissionCheck.Require(COMMAND_PERMISSION)))
 			.then(Commands.literal("get").executes(context -> get(context.getSource())))
 			.then(Commands.literal("set")
-				.then(Commands.argument("first", StringArgumentType.word())
-					.executes(context -> setDefault(context.getSource(), StringArgumentType.getString(context, "first")))
-					.then(Commands.argument("value", StringArgumentType.word())
+				.then(Commands.argument("first", StringArgument.word())
+					.executes(context -> setDefault(context.getSource(), StringArgument.getString(context, "first")))
+					.then(Commands.argument("value", StringArgument.word())
 						.executes(context -> setItem(context.getSource(),
-							StringArgumentType.getString(context, "first"),
-							StringArgumentType.getString(context, "value"))))))
+							StringArgument.getString(context, "first"),
+							StringArgument.getString(context, "value"))))))
 			.then(Commands.literal("unlimited").executes(context -> unlimited(context.getSource())))
 			.then(Commands.literal("reset").executes(context -> reset(context.getSource())))
 			.then(Commands.literal("merge")
 				.then(Commands.literal("radius")
-					.then(Commands.argument("value", StringArgumentType.word())
-						.executes(context -> setRadius(context.getSource(), StringArgumentType.getString(context, "value")))))
+					.then(Commands.argument("value", StringArgument.word())
+						.executes(context -> setRadius(context.getSource(), StringArgument.getString(context, "value")))))
 				.then(Commands.literal("max")
-					.then(Commands.argument("value", StringArgumentType.word())
-						.executes(context -> setMergeMax(context.getSource(), StringArgumentType.getString(context, "value")))))));
-	}
-
-	private static boolean canUse(CommandSourceStack source) {
-		MinecraftServer server = source.getServer();
-		// Minecraft 26.2 checks command visibility using a server-less source during login.
-		// That temporary source must be allowed through; execution still uses the real source.
-		return server == null || server.isSingleplayer()
-			|| source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
+					.then(Commands.argument("value", StringArgument.word())
+						.executes(context -> setMergeMax(context.getSource(), StringArgument.getString(context, "value")))))));
 	}
 
 	private static int get(CommandSourceStack source) {
