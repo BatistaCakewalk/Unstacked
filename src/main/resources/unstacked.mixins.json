@@ -4,6 +4,10 @@
   "package": "dev.batista.unstacked.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "ItemInstanceMixin",
+    "ItemMixin",
+    "ItemStackCodecMixin",
+    "MaxStackComponentCodecMixin"
   ],
   "injectors": {
     "defaultRequire": 1

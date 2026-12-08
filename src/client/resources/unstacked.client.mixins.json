@@ -4,6 +4,8 @@
   "package": "dev.batista.unstacked.mixin.client",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "GuiGraphicsExtractorMixin",
+    "ItemStackTooltipMixin"
   ],
   "injectors": {
     "defaultRequire": 1
