@@ -11,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.permissions.Permissions;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.item.Item;
 
 public final class UnstackedCommands {
@@ -19,8 +20,7 @@ public final class UnstackedCommands {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("unstacked")
-			.requires(source -> source.getServer().isSingleplayer()
-				|| source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+			.requires(UnstackedCommands::canUse)
 			.then(Commands.literal("get").executes(context -> get(context.getSource())))
 			.then(Commands.literal("set")
 				.then(Commands.argument("first", StringArgumentType.word())
@@ -38,6 +38,14 @@ public final class UnstackedCommands {
 				.then(Commands.literal("max")
 					.then(Commands.argument("value", StringArgumentType.word())
 						.executes(context -> setMergeMax(context.getSource(), StringArgumentType.getString(context, "value")))))));
+	}
+
+	private static boolean canUse(CommandSourceStack source) {
+		MinecraftServer server = source.getServer();
+		// Minecraft 26.2 checks command visibility using a server-less source during login.
+		// That temporary source must be allowed through; execution still uses the real source.
+		return server == null || server.isSingleplayer()
+			|| source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER);
 	}
 
 	private static int get(CommandSourceStack source) {
