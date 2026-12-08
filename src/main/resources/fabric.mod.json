@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "unstacked",
+  "version": "${version}",
+  "name": "unstacked",
+  "description": "Piglins keeps friendly firing during ur time at mob farms? This server mod takes care of that! Removing all spears from naturally spawned piglins",
+  "authors": [],
+  "contact": {},
+  "license": "GPL-3.0",
+  "icon": "assets/unstacked/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-datagen": [
+      "dev.batista.unstacked.client.UnstackedDataGenerator"
+    ],
+    "client": [
+      "dev.batista.unstacked.client.UnstackedClient"
+    ],
+    "main": [
+      "dev.batista.unstacked.Unstacked"
+    ]
+  },
+  "mixins": [
+    "unstacked.mixins.json",
+    {
+      "config": "unstacked.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_version}"
+  }
+}
