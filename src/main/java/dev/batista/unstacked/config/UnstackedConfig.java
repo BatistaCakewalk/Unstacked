@@ -78,7 +78,10 @@ public final class UnstackedConfig {
 		if (override != null) return override < 0 ? Integer.MAX_VALUE : override;
 		if (settings.unlimited) return Integer.MAX_VALUE;
 		if (settings.defaultLimit < 0) return Integer.MAX_VALUE;
-		return vanillaLimit == 64 ? settings.defaultLimit : vanillaLimit;
+		// 26.2's item prototype limit is 99, while older versions used 64.
+		// Apply the global default to every stackable item and retain the one-item
+		// limit for tools and other items that are not stackable by default.
+		return vanillaLimit > 1 ? settings.defaultLimit : vanillaLimit;
 	}
 
 	public static final class Settings {
