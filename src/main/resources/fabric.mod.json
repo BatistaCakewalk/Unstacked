@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "id": "unstacked",
   "version": "${version}",
-  "name": "unstacked",
-  "description": "Piglins keeps friendly firing during ur time at mob farms? This server mod takes care of that! Removing all spears from naturally spawned piglins",
-  "authors": [],
+  "name": "Unstacked",
+  "description": "Configure larger item stacks with chat commands and merge dropped items into larger piles.",
+  "authors": ["Batista"],
   "contact": {},
   "license": "GPL-3.0",
-  "icon": "assets/unstacked/icon.png",
+  "icon": "Assets/unstacked/UnstackedIcon.png",
   "environment": "*",
   "entrypoints": {
     "fabric-datagen": [
@@ -18,6 +18,9 @@
     ],
     "main": [
       "dev.batista.unstacked.Unstacked"
+    ],
+    "modmenu": [
+      "dev.batista.unstacked.client.UnstackedModMenu"
     ]
   },
   "mixins": [
@@ -31,5 +34,8 @@
     "fabricloader": ">=${loader_version}",
     "fabric-api": "*",
     "minecraft": "${minecraft_version}"
+  },
+  "suggests": {
+    "modmenu": "*"
   }
 }
