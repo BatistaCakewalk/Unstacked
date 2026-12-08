@@ -8,7 +8,6 @@
     "ContainerMixin",
     "SlotMixin",
     "GiveCommandMixin",
-    "CommandSourceStackMixin",
     "ContainersMixin",
     "ItemStackCodecMixin",
     "MaxStackComponentCodecMixin"

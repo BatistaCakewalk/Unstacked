@@ -4,26 +4,25 @@ import com.mojang.brigadier.CommandDispatcher;
 import dev.batista.unstacked.Unstacked;
 import dev.batista.unstacked.config.UnstackedConfig;
 import dev.batista.unstacked.util.NumberParser;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.StringArgument;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.permissions.Permission;
-import net.minecraft.server.permissions.PermissionCheck;
-import net.minecraft.server.permissions.Permissions;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.item.Item;
 
 public final class UnstackedCommands {
-	public static final Permission COMMAND_PERMISSION = Permission.Atom.create(Identifier.fromNamespaceAndPath("unstacked", "commands"));
+	public static final Identifier COMMAND_PERMISSION = Identifier.fromNamespaceAndPath("unstacked", "commands");
 
 	private UnstackedCommands() {
 	}
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(Commands.literal("unstacked")
-			.requires(Commands.hasPermission(new PermissionCheck.Require(COMMAND_PERMISSION)))
+			.requires(PermissionPredicates.require(COMMAND_PERMISSION, PermissionLevel.GAMEMASTERS))
 			.then(Commands.literal("get").executes(context -> get(context.getSource())))
 			.then(Commands.literal("set")
 				.then(Commands.argument("first", StringArgument.word())
